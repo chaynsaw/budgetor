@@ -1,0 +1,229 @@
+.dashboard { display: flex; flex-direction: column; gap: 24px; }
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pageTitle {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.rangeToggle {
+  display: flex;
+  gap: 2px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px;
+}
+
+.rangeBtn {
+  background: none;
+  border: none;
+  color: var(--text2);
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  transition: all 0.15s;
+}
+
+.rangeBtn:hover { color: var(--text); }
+
+.rangeActive {
+  background: var(--bg3);
+  color: var(--text) !important;
+}
+
+.reviewBanner {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 6px;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--yellow);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.reviewBanner:hover { background: rgba(251, 191, 36, 0.12); }
+.reviewLink { font-weight: 600; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardLabel {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  font-family: var(--font-mono);
+}
+
+.cardValue {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.cardSub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.green { color: var(--green); }
+.red { color: var(--red); }
+.yellow { color: var(--yellow); }
+
+.lower {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.chartSection, .rightSection {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.sectionTitle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  margin-bottom: 16px;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.legendItem:hover { background: var(--bg3); }
+.legendActive { background: var(--bg3); }
+
+.legendDot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legendName { flex: 1; font-size: 13px; color: var(--text); }
+.legendAmt { font-family: var(--font-mono); font-size: 12px; color: var(--text2); }
+
+.tooltip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.tooltipName { font-size: 12px; color: var(--text2); }
+.tooltipValue { font-family: var(--font-mono); font-size: 14px; color: var(--text); margin-top: 2px; }
+
+.drillDown { display: flex; flex-direction: column; gap: 0; }
+
+.drillHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+
+.closeBtn:hover { color: var(--text); }
+
+.txList {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.txRow {
+  padding: 10px 8px;
+  border-radius: 4px;
+  transition: background 0.1s;
+}
+
+.txRow:hover { background: var(--bg3); }
+
+.txDesc {
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.txMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.txDate { font-size: 11px; color: var(--text3); font-family: var(--font-mono); }
+.txAmt { font-family: var(--font-mono); font-size: 12px; }
+
+.accounts { display: flex; flex-direction: column; }
+.accountList { display: flex; flex-direction: column; gap: 8px; }
+
+.accountRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: var(--bg3);
+  border-radius: 6px;
+}
+
+.accountName { font-size: 13px; color: var(--text); font-weight: 500; }
+.accountType { font-size: 11px; color: var(--text3); font-family: var(--font-mono); margin-top: 2px; text-transform: capitalize; }
+
+.empty { color: var(--text3); font-size: 13px; padding: 16px 0; }
