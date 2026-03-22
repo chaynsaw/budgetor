@@ -119,7 +119,7 @@
 .txDate { font-family: var(--font-mono); font-size: 11px; color: var(--text3); }
 .txAccount { font-size: 11px; color: var(--text3); }
 
-.pending {
+.pendingTag {
   font-size: 10px;
   background: rgba(251, 191, 36, 0.15);
   color: var(--yellow);
@@ -264,3 +264,66 @@
 }
 
 .recedBtn:hover { border-color: var(--text2); color: var(--text2); }
+
+.aiBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.aiBtn {
+  background: linear-gradient(135deg, #4ade80, #60a5fa);
+  border: none;
+  color: #000;
+  padding: 9px 18px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: opacity 0.15s;
+}
+
+.aiBtn:hover { opacity: 0.85; }
+.aiBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.testAiBtn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  transition: all 0.15s;
+}
+
+.testAiBtn:hover {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.acceptAllBtn {
+  background: none;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+
+.acceptAllBtn:hover {
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.aiSuccess {
+  font-size: 13px;
+  color: var(--green);
+  font-family: var(--font-mono);
+}
+
+.aiError {
+  font-size: 12px;
+  color: var(--red);
+}

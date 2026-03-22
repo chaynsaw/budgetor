@@ -14,8 +14,9 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0)
 
   useEffect(() => {
-    setHasAccess(!!getStoredAccessUrl())
-    setTransactions(getTransactions())
+    const txs = getTransactions()
+    setHasAccess(!!getStoredAccessUrl() || txs.length > 0)
+    setTransactions(txs)
   }, [refreshKey])
 
   const refresh = () => setRefreshKey(k => k + 1)

@@ -1,16 +1,22 @@
 import React, { useState } from 'react'
 import { exchangeSetupToken, fetchAccounts, getStoredAccessUrl, clearStoredData } from '../services/simplefin.js'
 import { mergeTransactions } from '../services/store.js'
+import { loadTestData } from '../services/testData.js'
 import styles from './Setup.module.css'
 
 export default function Setup({ onConnected, isReconnect }) {
   const [token, setToken] = useState('')
-  const [status, setStatus] = useState(null) // null | 'loading' | 'error' | 'success'
+  const [status, setStatus] = useState(null)
   const [error, setError] = useState('')
   const [log, setLog] = useState([])
   const [dateRange, setDateRange] = useState('30')
 
   const addLog = (msg) => setLog(l => [...l, msg])
+
+  const handleTestData = () => {
+    loadTestData()
+    onConnected()
+  }
 
   const handleConnect = async () => {
     if (!token.trim()) return
@@ -99,15 +105,23 @@ export default function Setup({ onConnected, isReconnect }) {
         </div>
 
         {!isReconnect && (
-          <div className={styles.howTo}>
-            <p className={styles.howToTitle}>How to get your token:</p>
-            <ol className={styles.steps}>
-              <li>Go to <a href="https://beta-bridge.simplefin.org" target="_blank" rel="noreferrer">beta-bridge.simplefin.org</a></li>
-              <li>Sign up / log in ($15/year)</li>
-              <li>Connect your bank accounts</li>
-              <li>Click "Get API Token" and copy it</li>
-            </ol>
-          </div>
+          <>
+            <button className={styles.testBtn} onClick={handleTestData}>
+              Try with sample data →
+            </button>
+
+            <div className={styles.divider}>or connect your bank</div>
+
+            <div className={styles.howTo}>
+              <p className={styles.howToTitle}>How to get your token:</p>
+              <ol className={styles.steps}>
+                <li>Go to <a href="https://beta-bridge.simplefin.org" target="_blank" rel="noreferrer">beta-bridge.simplefin.org</a></li>
+                <li>Sign up / log in ($15/year)</li>
+                <li>Connect your bank accounts</li>
+                <li>Click "Get API Token" and copy it</li>
+              </ol>
+            </div>
+          </>
         )}
 
         <div className={styles.field}>

@@ -3,7 +3,7 @@ import {
   getTransactions, categorizeTransaction, getCategories,
   addCategory, addRule, applyAiSuggestions, formatAmount, formatDate
 } from '../services/store.js'
-import { categorizeWithAI } from '../services/ai.js'
+import { categorizeWithAI, categorizeWithTestData } from '../services/ai.js'
 import styles from './ReviewQueue.module.css'
 
 export default function ReviewQueue({ transactions, onRefresh }) {
@@ -35,7 +35,6 @@ export default function ReviewQueue({ transactions, onRefresh }) {
     [transactions]
   )
 
-  // Run AI on all unconfirmed transactions
   const handleAICategorize = async () => {
     setAiStatus('loading')
     setAiError('')
@@ -51,7 +50,14 @@ export default function ReviewQueue({ transactions, onRefresh }) {
     }
   }
 
-  // Accept all AI suggestions in one click
+  const handleTestCategorize = () => {
+    const suggestions = categorizeWithTestData(transactions)
+    applyAiSuggestions(suggestions)
+    setAiCount(suggestions.length)
+    setAiStatus('done')
+    onRefresh()
+  }
+
   const handleAcceptAll = () => {
     for (const tx of aiPending) {
       categorizeTransaction(tx.id, tx.category, 'user', true)
@@ -106,9 +112,16 @@ export default function ReviewQueue({ transactions, onRefresh }) {
           {aiStatus === 'loading' ? 'Categorizing...' : '✦ Auto-categorize with AI'}
         </button>
 
+        <button
+          className={styles.testAiBtn}
+          onClick={handleTestCategorize}
+        >
+          ⚡ Test categorize
+        </button>
+
         {aiPending.length > 0 && (
           <button className={styles.acceptAllBtn} onClick={handleAcceptAll}>
-            Accept all AI suggestions ({aiPending.length})
+            Accept all ({aiPending.length})
           </button>
         )}
 

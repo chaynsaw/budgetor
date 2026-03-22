@@ -28,6 +28,22 @@
 
 .subtitle { color: var(--text2); font-size: 13px; line-height: 1.6; }
 
+.testBtn {
+  background: none;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 10px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  width: 100%;
+  transition: all 0.15s;
+}
+
+.testBtn:hover {
+  background: rgba(74, 222, 128, 0.08);
+}
+
 .howTo {
   background: var(--bg3);
   border: 1px solid var(--border);
