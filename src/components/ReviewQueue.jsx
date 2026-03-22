@@ -1,20 +1,21 @@
 import React, { useState, useMemo } from 'react'
 import {
   getTransactions, categorizeTransaction, getCategories,
-  addCategory, addRule, formatAmount, formatDate
+  addCategory, addRule, applyAiSuggestions, formatAmount, formatDate
 } from '../services/store.js'
+import { categorizeWithAI } from '../services/ai.js'
 import styles from './ReviewQueue.module.css'
-
-const PRIORITY_ORDER = ['Uncategorized', null, undefined]
 
 export default function ReviewQueue({ transactions, onRefresh }) {
   const [categories, setCategories] = useState(getCategories())
   const [newCat, setNewCat] = useState('')
-  const [selections, setSelections] = useState({}) // txId → category
-  const [saveRule, setSaveRule] = useState({}) // txId → bool
+  const [selections, setSelections] = useState({})
+  const [saveRule, setSaveRule] = useState({})
   const [saved, setSaved] = useState(new Set())
+  const [aiStatus, setAiStatus] = useState(null) // null | 'loading' | 'done' | 'error'
+  const [aiError, setAiError] = useState('')
+  const [aiCount, setAiCount] = useState(0)
 
-  // Transactions needing review — uncategorized first, then AI-categorized but unconfirmed
   const queue = useMemo(() => {
     const uncat = transactions.filter(t => !t.category || t.category === 'Uncategorized')
     const aiUnconfirmed = transactions.filter(t =>
@@ -29,22 +30,47 @@ export default function ReviewQueue({ transactions, onRefresh }) {
     [transactions]
   )
 
+  const aiPending = useMemo(() =>
+    transactions.filter(t => t.categorized_by === 'ai' && !t.user_confirmed),
+    [transactions]
+  )
+
+  // Run AI on all unconfirmed transactions
+  const handleAICategorize = async () => {
+    setAiStatus('loading')
+    setAiError('')
+    try {
+      const suggestions = await categorizeWithAI(transactions)
+      applyAiSuggestions(suggestions)
+      setAiCount(suggestions.length)
+      setAiStatus('done')
+      onRefresh()
+    } catch (err) {
+      setAiError(err.message)
+      setAiStatus('error')
+    }
+  }
+
+  // Accept all AI suggestions in one click
+  const handleAcceptAll = () => {
+    for (const tx of aiPending) {
+      categorizeTransaction(tx.id, tx.category, 'user', true)
+    }
+    onRefresh()
+  }
+
   const handleSelect = (txId, category) => {
     setSelections(s => ({ ...s, [txId]: category }))
   }
 
   const handleConfirm = (tx) => {
-    const category = selections[tx.id] || tx.ai_suggestion?.category
+    const category = selections[tx.id] || tx.category
     if (!category) return
-
     categorizeTransaction(tx.id, category, 'user', true)
-
     if (saveRule[tx.id] && tx.description) {
-      // Save a rule based on first few words of description
       const pattern = tx.description.split(' ').slice(0, 3).join(' ')
       addRule(pattern, category, 'user')
     }
-
     setSaved(s => new Set([...s, tx.id]))
     onRefresh()
   }
@@ -70,6 +96,33 @@ export default function ReviewQueue({ transactions, onRefresh }) {
         </div>
       </div>
 
+      {/* AI controls */}
+      <div className={styles.aiBar}>
+        <button
+          className={styles.aiBtn}
+          onClick={handleAICategorize}
+          disabled={aiStatus === 'loading'}
+        >
+          {aiStatus === 'loading' ? 'Categorizing...' : '✦ Auto-categorize with AI'}
+        </button>
+
+        {aiPending.length > 0 && (
+          <button className={styles.acceptAllBtn} onClick={handleAcceptAll}>
+            Accept all AI suggestions ({aiPending.length})
+          </button>
+        )}
+
+        {aiStatus === 'done' && (
+          <span className={styles.aiSuccess}>
+            ✓ {aiCount} transactions categorized
+          </span>
+        )}
+
+        {aiStatus === 'error' && (
+          <span className={styles.aiError}>{aiError}</span>
+        )}
+      </div>
+
       {/* Add custom category */}
       <div className={styles.addCat}>
         <input
@@ -91,7 +144,7 @@ export default function ReviewQueue({ transactions, onRefresh }) {
       ) : (
         <div className={styles.queue}>
           {pending.map(tx => {
-            const suggestion = selections[tx.id] || tx.ai_suggestion?.category || null
+            const suggestion = selections[tx.id] || tx.category || null
             return (
               <div key={tx.id} className={styles.txCard}>
                 <div className={styles.txTop}>
@@ -100,7 +153,7 @@ export default function ReviewQueue({ transactions, onRefresh }) {
                     <div className={styles.txMeta}>
                       <span className={styles.txDate}>{formatDate(tx.posted)}</span>
                       <span className={styles.txAccount}>{tx.account_name}</span>
-                      {tx.pending && <span className={styles.pending}>pending</span>}
+                      {tx.pending && <span className={styles.pendingTag}>pending</span>}
                       {tx.categorized_by === 'ai' && (
                         <span className={styles.aiTag}>AI suggestion</span>
                       )}
@@ -146,7 +199,7 @@ export default function ReviewQueue({ transactions, onRefresh }) {
         </div>
       )}
 
-      {/* Ignored transactions — always visible */}
+      {/* Ignored transactions */}
       {ignored.length > 0 && (
         <div className={styles.ignoredSection}>
           <div className={styles.ignoredTitle}>Ignored / Transfers ({ignored.length})</div>
